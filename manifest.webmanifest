@@ -1,0 +1,11 @@
+
+{
+  "name": "Solana Mobile Academy",
+    "short_name": "SMA",
+      "start_url": "./index.html",
+        "display": "standalone",
+          "background_color": "#0d0d16",
+            "theme_color": "#10101a",
+              "description": "A beginner-friendly guide to building apps for Solana Mobile and Seeker."
+              }
+              

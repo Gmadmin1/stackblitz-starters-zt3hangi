@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f3f0e8">
+<meta name="description" content="A beginner-friendly field guide to building apps for Solana Mobile.">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>Solana Mobile Academy — Field Guide</title>
+<style>
+:root{
+  --paper:#f3f0e8;--paper-deep:#e9e5da;--ink:#172b35;--muted:#65747a;
+  --teal:#087e78;--teal-pale:#d7ebe5;--coral:#e56f52;--gold:#edc66b;
+  --line:#d3d0c5;--white:#fffdf8;--shadow:0 12px 30px #172b3510;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.19;background-image:radial-gradient(#8e978c .65px,transparent .65px);background-size:14px 14px;z-index:-1}
+header{max-width:980px;margin:auto;padding:20px 20px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:-.4px}
+.mark{width:43px;height:43px;background:var(--ink);color:var(--gold);display:grid;place-items:center;border-radius:12px;font-size:24px}
+.brand small{display:block;color:var(--muted);font-weight:600;font-size:10px;letter-spacing:1.2px;text-transform:uppercase}
+.top-tag{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--teal);font-weight:850;border:1px solid #a8c9be;padding:6px 9px;border-radius:4px}
+main{max-width:980px;margin:auto;padding:12px 20px 100px}
+.hero{background:var(--ink);color:var(--white);padding:clamp(25px,5vw,48px);border-radius:5px 26px 5px 26px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero:after{content:"◎";position:absolute;right:3%;top:-55px;font-size:245px;line-height:1;color:#ffffff0b;font-weight:900;pointer-events:none}
+.kicker{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#9ed8c7;font-weight:900}
+.hero h1{font-size:clamp(37px,7vw,64px);line-height:.99;letter-spacing:-2.7px;max-width:650px;margin:18px 0}
+.hero p{max-width:570px;color:#d1ddd9;font-size:16px}
+.hero-foot{display:flex;align-items:center;gap:15px;flex-wrap:wrap;margin-top:25px}
+button{font:inherit;cursor:pointer}
+.primary{background:var(--gold);color:var(--ink);border:0;padding:13px 18px;border-radius:4px;font-weight:850}
+.secondary{background:var(--white);color:var(--ink);border:1px solid var(--line);padding:11px 15px;border-radius:4px;font-weight:750}
+.text-link{color:#b9e6d7;font-size:12px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:30px 0 13px}
+.section-head h2{font-size:22px;letter-spacing:-.7px;margin:0}
+.section-head small{color:var(--muted)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:15px 0}
+.stat{background:var(--white);border:1px solid var(--line);padding:15px;border-radius:4px}
+.stat b{display:block;font-size:26px;line-height:1.2;letter-spacing:-1px}
+.stat span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.panel{background:var(--white);border:1px solid var(--line);padding:18px;border-radius:5px;box-shadow:var(--shadow);margin:14px 0}
+.panel h3{margin:0 0 9px;font-size:17px}
+.panel p{color:#4e6065;margin:7px 0}
+.progress-wrap{background:var(--paper-deep);height:8px;margin-top:12px;border-radius:20px;overflow:hidden}
+.progress-wrap span{display:block;height:100%;width:0;background:var(--teal);transition:width .25s}
+.badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.badge{border:1px solid var(--line);background:#f8f6ef;padding:11px 8px;text-align:center;font-size:11px;color:var(--muted);border-radius:4px}
+.badge strong{display:block;font-size:23px}
+.badge.unlocked{background:var(--teal-pale);border-color:#9dc9ba;color:#175b54}
+.badge.locked{opacity:.48}
+.lesson-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.lesson-card{background:var(--white);border:1px solid var(--line);padding:17px;text-align:left;border-radius:5px;min-height:150px;display:flex;flex-direction:column;box-shadow:0 4px 14px #172b3508;color:var(--ink)}
+.lesson-card:active{transform:translateY(1px)}
+.lesson-card .index{font-size:10px;letter-spacing:1.5px;font-weight:900;color:var(--teal)}
+.lesson-card h3{font-size:17px;line-height:1.25;margin:9px 0 5px}
+.lesson-card p{font-size:12px;color:var(--muted);margin:0 0 13px}
+.lesson-card .status{margin-top:auto;font-size:11px;font-weight:850;color:var(--teal)}
+.lesson-view{display:none}
+.lesson-view.active{display:block}
+.back{border:0;background:none;color:var(--teal);font-weight:850;padding:8px 0 15px}
+.lesson-sheet{background:var(--white);border:1px solid var(--line);padding:clamp(18px,4vw,32px);border-radius:5px;box-shadow:var(--shadow)}
+.lesson-sheet h2{font-size:clamp(25px,5vw,34px);line-height:1.15;letter-spacing:-1px;margin:4px 0 16px}
+.lesson-sheet h3{margin-top:23px}
+.lesson-sheet p,.lesson-sheet li{color:#4e6065}
+.lesson-sheet a,.resource-link{color:var(--teal);font-weight:750}
+.callout{background:var(--teal-pale);border-left:4px solid var(--teal);padding:13px 15px;margin:18px 0;color:#174f4a}
+.warning{background:#fbf0d9;border-left:4px solid #c18a27;padding:13px 15px;margin:18px 0;color:#6b4c17}
+pre{white-space:pre-wrap;background:var(--ink);color:#d9f3e9;padding:15px;border-radius:4px;overflow:auto;font-size:13px}
+.quiz{margin-top:25px;border-top:1px solid var(--line);padding-top:18px}
+.option{display:block;border:1px solid var(--line);padding:10px 12px;margin:8px 0;border-radius:4px;background:#faf8f2}
+.option input{accent-color:var(--teal);margin-right:8px}
+.feedback{min-height:25px;font-weight:800;color:var(--teal);margin:8px 0}
+.lesson-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+#resources{display:none}
+.resource-link{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.resource-link:last-child{border:0}
+.dictionary{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.term{background:#f7f5ee;padding:12px;border-left:3px solid var(--coral);color:#4e6065;font-size:13px}
+.term b{display:block;color:var(--ink);margin-bottom:3px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#f3f0e8f2;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+nav button{border:1px solid transparent;background:transparent;color:var(--muted);padding:9px 18px;border-radius:4px;font-weight:850}
+nav button.active{background:var(--ink);color:var(--white)}
+footer{text-align:center;color:var(--muted);font-size:11px;padding:24px 10px}
+@media(max-width:520px){
+ header{padding:15px}.top-tag{display:none}main{padding:10px 14px 100px}
+ .stats{gap:7px}.stat{padding:11px}.stat b{font-size:22px}.stat span{font-size:9px}
+ .lesson-list{grid-template-columns:1fr}.lesson-card{min-height:125px}
+ .badges{grid-template-columns:repeat(2,1fr)}.dictionary{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="mark">◎</div><div>Solana Mobile Academy<small>Field guide for future builders</small></div></div>
+  <div class="top-tag">Independent learning project · 01</div>
+</header>
+
+<main>
+<section id="home">
+  <div class="hero">
+    <div class="kicker">A practical field guide · Start at zero</div>
+    <h1>Learn the craft.<br>Build for Seeker.</h1>
+    <p>A clear, hands-on route into Solana Mobile development. Learn the building blocks, practise safely, and work towards publishing your first dApp.</p>
+    <div class="hero-foot"><button class="primary" onclick="openLesson(0)">Open lesson one ↗</button><span class="text-link">7 lessons · short sessions · no experience needed</span></div>
+  </div>
+
+  <div class="section-head"><h2>Your progress log</h2><small>Saved on this device</small></div>
+  <div class="stats">
+    <div class="stat"><b id="xp">0</b><span>Experience points</span></div>
+    <div class="stat"><b id="level">01</b><span>Builder level</span></div>
+    <div class="stat"><b id="completed">0 / 7</b><span>Lessons done</span></div>
+  </div>
+  <div class="panel">
+    <div style="display:flex;justify-content:space-between;gap:10px"><h3>Course completion</h3><b id="percent">0%</b></div>
+    <div class="progress-wrap"><span id="progress"></span></div>
+  </div>
+
+  <div class="section-head"><h2>Milestone badges</h2><small>Earn them as you learn</small></div>
+  <div class="badges" id="badges"></div>
+
+  <div class="section-head"><h2>The learning route</h2><small>Follow in order</small></div>
+  <div class="lesson-list" id="lessonList"></div>
+
+  <div class="panel"><h3>Studio note · Stay safe</h3><p>You never need to share your recovery phrase or private key to learn development. Use Devnet for experiments and verify technical instructions against current official documentation.</p></div>
+</section>
+
+<section id="lessonView" class="lesson-view">
+  <button class="back" onclick="home()">← Back to field guide</button>
+  <article class="lesson-sheet" id="lessonContent"></article>
+</section>
+
+<section id="resources">
+  <div class="kicker">Reference shelf</div>
+  <h1 style="font-size:36px;letter-spacing:-1.5px">Useful places<br>to keep close.</h1>
+  <div class="panel">
+    <a class="resource-link" href="https://docs.solanamobile.com/" target="_blank" rel="noopener">Solana Mobile documentation ↗</a>
+    <a class="resource-link" href="https://templates.solanamobile.com/" target="_blank" rel="noopener">Solana Mobile templates ↗</a>
+    <a class="resource-link" href="https://docs.solanamobile.com/solana-mobile-stack/seeker-connect" target="_blank" rel="noopener">Seeker Connect guide ↗</a>
+    <a class="resource-link" href="https://solana.com/developers" target="_blank" rel="noopener">Solana developer portal ↗</a>
+    <a class="resource-link" href="https://github.com/solana-mobile" target="_blank" rel="noopener">Solana Mobile on GitHub ↗</a>
+  </div>
+  <div class="section-head"><h2>Small glossary</h2><small>Words you'll meet often</small></div>
+  <div class="dictionary">
+    <div class="term"><b>dApp</b>A decentralised application that interacts with a blockchain.</div>
+    <div class="term"><b>Frontend</b>The screens and controls people use.</div>
+    <div class="term"><b>SDK</b>A toolkit that helps developers add features.</div>
+    <div class="term"><b>Devnet</b>A Solana network used for development and testing.</div>
+    <div class="term"><b>Wallet</b>Software that manages keys and approves actions.</div>
+    <div class="term"><b>Transaction</b>A signed instruction submitted to the network.</div>
+  </div>
+</section>
+</main>
+
+<nav>
+  <button id="learnNav" class="active" onclick="home()">01 · Learn</button>
+  <button id="resourceNav" onclick="resources()">02 · Resources</button>
+</nav>
+<footer>Solana Mobile Academy is an independent educational project, not an official Solana Mobile product.</footer>
+
+<script>
+const lessons = [
+{
+ title:"Welcome to Solana Mobile",
+ desc:"Meet the ecosystem and understand what a dApp is.",
+ body:`<h2>Welcome to Solana Mobile</h2>
+ <p>Solana Mobile is an ecosystem for mobile applications that use the Solana blockchain. Seeker is a smartphone designed to support this ecosystem and its wallet experiences.</p>
+ <h3>What is a dApp?</h3><p>A decentralised application (dApp) is an app that interacts with a blockchain for some of its features. It can still have familiar screens, buttons and menus.</p>
+ <h3>Your first route</h3><ul><li>Understand the app building blocks.</li><li>Prepare a development workspace.</li><li>Create a simple mobile interface.</li><li>Learn how wallet connections work.</li><li>Test and prepare an app for distribution.</li></ul>
+ <div class="callout">You do not need to buy SOL or connect your wallet to begin learning.</div>`,
+ q:"What does dApp mean?", a:["Decentralised application","Digital app password","Developer access page"], c:0
+},
+{
+ title:"Understand the building blocks",
+ desc:"Frontend, backend, blockchain and wallets.",
+ body:`<h2>Understand the building blocks</h2><p>Most apps combine a user interface, application logic and sometimes a server or blockchain connection.</p>
+ <ul><li><b>Frontend:</b> screens, text, buttons and menus.</li><li><b>Backend:</b> server-side logic and stored data.</li><li><b>Blockchain:</b> shared network state and transactions.</li><li><b>Wallet:</b> helps users approve signing requests.</li></ul>
+ <h3>Web app or native app?</h3><p>A mobile web app runs in a browser. A native Android app is installed on Android and can use platform features. A PWA is a web app that can be installable when hosted and configured correctly.</p>
+ <div class="callout">We are starting with a web app because it is manageable directly on your Seeker.</div>`,
+ q:"Which technology controls a web page's appearance?", a:["CSS","SOL","Devnet"], c:0
+},
+{
+ title:"Prepare your workspace",
+ desc:"Set up a beginner-friendly coding environment.",
+ body:`<h2>Prepare your workspace</h2><p>You can begin with your Seeker browser and a browser-based code editor.</p>
+ <ol><li>Open <a href="https://stackblitz.com/" target="_blank" rel="noopener">StackBlitz</a>.</li><li>Create a basic HTML project.</li><li>Open the file explorer and code editor.</li><li>Use Preview to see your page running.</li></ol>
+ <h3>What is a code editor?</h3><p>It is where developers write and modify the instructions that make an application work.</p>
+ <div class="callout">You have already done this by creating the first version of Solana Mobile Academy.</div>`,
+ q:"What is a code editor used for?", a:["Writing and editing code","Mining SOL","Storing recovery phrases"], c:0
+},
+{
+ title:"Build your first screen",
+ desc:"Meet HTML, CSS and JavaScript.",
+ body:`<h2>Build your first screen</h2><p>Three technologies are central to beginner web development:</p>
+ <ul><li><b>HTML</b> gives a page its structure.</li><li><b>CSS</b> controls its appearance and layout.</li><li><b>JavaScript</b> makes interactions work.</li></ul>
+ <h3>A tiny example</h3><pre>&lt;h1&gt;Hello, Seeker!&lt;/h1&gt;
+&lt;p&gt;My first mobile project.&lt;/p&gt;
+&lt;button&gt;Tap me&lt;/button&gt;</pre>
+ <p>This creates a simple page. It does not connect to a wallet or send a blockchain transaction.</p>`,
+ q:"Which language adds interactivity to a web page?", a:["JavaScript","HTML","CSS"], c:0
+},
+{
+ title:"Learn Solana basics safely",
+ desc:"Accounts, SOL, tokens and Devnet.",
+ body:`<h2>Learn Solana basics safely</h2>
+ <ul><li><b>SOL:</b> Solana's native asset, also used for transaction fees.</li><li><b>Account:</b> An address that can hold data or assets.</li><li><b>SPL token:</b> A token using Solana token standards.</li><li><b>Devnet:</b> A public network for development and testing.</li></ul>
+ <h3>Why use Devnet?</h3><p>It lets developers experiment without using real mainnet assets. Test tokens have no real-world value.</p>
+ <div class="warning">Never share your recovery phrase or private keys. Never send real funds because a tutorial tells you to.</div>`,
+ q:"Which network is intended for testing Solana apps?", a:["Devnet","Mainnet only","Phone storage"], c:0
+},
+{
+ title:"Connect a Seeker wallet",
+ desc:"Understand wallet connection and approval.",
+ body:`<h2>Connect a Seeker wallet</h2><p>A dApp can request permission to connect to a user's wallet. The user should decide whether to approve it.</p>
+ <p>Solana Mobile's Seeker Connect provides a wallet connection experience for supported mobile web dApps and is built on Mobile Wallet Adapter.</p>
+ <ol><li>Read the <a href="https://docs.solanamobile.com/solana-mobile-stack/seeker-connect" target="_blank" rel="noopener">official Seeker Connect guide</a>.</li><li>Understand connection versus transaction signing.</li><li>Only test with apps and code you trust.</li></ol>
+ <div class="warning">Connecting a wallet and signing a transaction are different actions. Never enter your recovery phrase into a dApp.</div>`,
+ q:"Should an app ask you to share your recovery phrase?", a:["No, never","Yes, to connect","Only on Devnet"], c:0
+},
+{
+ title:"Test, polish and publish",
+ desc:"Move from prototype towards release.",
+ body:`<h2>Test, polish and publish</h2><p>Before an app is ready for other people:</p>
+ <ol><li>Check that every screen fits a phone display.</li><li>Test navigation, buttons and error messages.</li><li>Use Devnet for blockchain experiments.</li><li>Explain why the app requests wallet access.</li><li>Review current Solana Mobile dApp Store requirements.</li></ol>
+ <p>Start with the <a href="https://docs.solanamobile.com/" target="_blank" rel="noopener">official Solana Mobile documentation</a> for current guidance.</p>
+ <div class="callout">A web prototype is not automatically a store-ready Android app. Packaging, signing, metadata and review may still be required.</div>
+ <h3>First course complete</h3><p>You now know the main pieces of the journey. Next, we can build a real project feature by feature.</p>`,
+ q:"Should you test blockchain features before release?", a:["Yes, thoroughly","No testing needed","Only after publishing"], c:0
+}
+];
+
+let state = {done:[], quiz:[], xp:0};
+try {
+ const saved = JSON.parse(localStorage.getItem("sma_v2") || "null");
+ if(saved && typeof saved === "object") state = {...state,...saved};
+} catch(e) {}
+
+function save(){
+ localStorage.setItem("sma_v2", JSON.stringify(state));
+ render();
+}
+function badges(){
+ return [
+  ["🌿","First steps",state.done.length>=1],
+  ["🧭","On the route",state.done.length>=3],
+  ["🛠️","Hands-on learner",state.done.length>=5],
+  ["🎓","Course finisher",state.done.length===7],
+  ["🧠","Quiz master",state.quiz.length>=7],
+  ["⭐","500 XP",state.xp>=500]
+ ];
+}
+function render(){
+ document.getElementById("xp").textContent=state.xp;
+ document.getElementById("level").textContent=String(Math.floor(state.xp/200)+1).padStart(2,"0");
+ document.getElementById("completed").textContent=state.done.length+" / 7";
+ const percent=Math.round(state.done.length/7*100);
+ document.getElementById("percent").textContent=percent+"%";
+ document.getElementById("progress").style.width=percent+"%";
+ document.getElementById("badges").innerHTML=badges().map(b=>
+  `<div class="badge ${b[2]?"unlocked":"locked"}"><strong>${b[0]}</strong>${b[1]}<br>${b[2]?"Unlocked":"Not yet"}</div>`
+ ).join("");
+ document.getElementById("lessonList").innerHTML=lessons.map((lesson,i)=>
+  `<button class="lesson-card" onclick="openLesson(${i})">
+   <span class="index">FIELD NOTE ${String(i+1).padStart(2,"0")}</span>
+   <h3>${lesson.title}</h3><p>${lesson.desc}</p>
+   <span class="status">${state.done.includes(i)?"✓ COMPLETED":"READ LESSON →"}</span>
+  </button>`
+ ).join("");
+}
+function home(){
+ document.getElementById("home").style.display="block";
+ document.getElementById("lessonView").classList.remove("active");
+ document.getElementById("resources").style.display="none";
+ document.getElementById("learnNav").classList.add("active");
+ document.getElementById("resourceNav").classList.remove("active");
+ window.scrollTo(0,0);
+}
+function resources(){
+ document.getElementById("home").style.display="none";
+ document.getElementById("lessonView").classList.remove("active");
+ document.getElementById("resources").style.display="block";
+ document.getElementById("learnNav").classList.remove("active");
+ document.getElementById("resourceNav").classList.add("active");
+ window.scrollTo(0,0);
+}
+function openLesson(i){
+ const lesson=lessons[i];
+ document.getElementById("home").style.display="none";
+ document.getElementById("resources").style.display="none";
+ document.getElementById("lessonView").classList.add("active");
+ document.getElementById("lessonContent").innerHTML=`
+  <div class="kicker">Field note ${String(i+1).padStart(2,"0")} · Beginner</div>
+  ${lesson.body}
+  <div class="quiz"><h3>Check your understanding</h3><p>${lesson.q}</p>
+   ${lesson.a.map((answer,n)=>`<label class="option"><input type="radio" name="answer" value="${n}">${answer}</label>`).join("")}
+   <div class="feedback" id="feedback"></div>
+   <button class="secondary" onclick="checkQuiz(${i})">Check answer</button>
+  </div>
+  <div class="lesson-actions"><button class="primary" onclick="completeLesson(${i})">${state.done.includes(i)?"Completed ✓":"Mark complete · +100 XP"}</button></div>
+  <p><small>Quiz reward: +25 XP, once per lesson.</small></p>`;
+ window.scrollTo(0,0);
+}
+function checkQuiz(i){
+ const selected=document.querySelector('input[name="answer"]:checked');
+ const feedback=document.getElementById("feedback");
+ if(!selected){feedback.textContent="Choose an answer first.";return;}
+ if(Number(selected.value)===lessons[i].c){
+  if(!state.quiz.includes(i)){state.quiz.push(i);state.xp+=25;save();}
+  feedback.textContent="Correct — 25 XP earned. Nice work!";
+ }else{
+  feedback.textContent="Not quite. Read the note again and try once more.";
+ }
+}
+function completeLesson(i){
+ if(!state.done.includes(i)){state.done.push(i);state.xp+=100;save();}
+ if(i<lessons.length-1)openLesson(i+1);else home();
+}
+render();
+</script>
+</body>
+</html>
