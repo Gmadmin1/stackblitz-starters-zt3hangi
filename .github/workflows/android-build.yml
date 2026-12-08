@@ -1,1 +1,74 @@
 
+name: Build Solana Mobile Academy APK
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android packages
+        run: |
+          sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Install Solana WebShell
+        run: npm install -g @solana-mobile/webshell-cli
+
+      - name: Prepare signing key
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p academy-android
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/academy.jks"
+          else
+            keytool -genkeypair -v \
+              -keystore "$RUNNER_TEMP/academy.jks" \
+              -storepass "$KEYSTORE_PASSWORD" \
+              -keypass "$KEY_PASSWORD" \
+              -alias academy \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Solana Mobile Academy"
+          fi
+
+      - name: Generate Android project
+        run: |
+          webshell init ./academy-android \
+            --manifest https://solanamobileacademy.netlify.app/manifest.json \
+            --app-name "Solana Mobile Academy" \
+            --application-id app.solanaacademy.mobile \
+            --keystore-path "$RUNNER_TEMP/academy.jks" \
+            --keystore-alias academy
+
+      - name: Build APK
+        env:
+          WEB_SHELL_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          WEB_SHELL_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: webshell build ./academy-android
+
+      - name: Save APK and signing key
+        uses: actions/upload-artifact@v4
+        with:
+          name: solana-mobile-academy-release
+          path: |
+            academy-android/**/build/outputs/apk/release/*.apk
+            ${{ runner.temp }}/academy.jks
+          if-no-files-found: error
+          retention-days: 30
+          
