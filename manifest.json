@@ -1,11 +1,15 @@
+
 {
+  "id": "/",
   "name": "Solana Mobile Academy",
   "short_name": "Solana Academy",
-  "description": "Learn Solana Mobile, Seeker and Web3.",
+  "description": "Learn Solana Mobile, Seeker, Web3, wallets and decentralized applications.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#0b1020",
+  "orientation": "portrait",
+  "background_color": "#080D20",
+  "theme_color": "#080D20",
   "icons": [
     {
       "src": "/icons/icon-192.png",
